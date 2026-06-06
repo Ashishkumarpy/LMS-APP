@@ -1,5 +1,5 @@
 "use client";
-import { FC, useEffect, useState } from "react";
+import { FC, ReactNode, useEffect, useState } from "react";
 import { Sidebar, Menu, MenuItem } from "react-pro-sidebar";
 import { Box, IconButton, Typography } from "@mui/material";
 import {
@@ -30,7 +30,7 @@ import Cookies from "js-cookie";
 interface itemProps {
   title: string;
   to: string;
-  icon: JSX.Element;
+  icon: ReactNode;
   selected: string;
   setSelected: any;
 }
@@ -121,10 +121,12 @@ const AdminSidebar = () => {
           >
             {!isCollapsed && (
               <Box
-                display="flex"
-                justifyContent="space-between"
-                alignItems="center"
-                ml="15px"
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  ml: "15px",
+                }}
               >
                 <Link href="/" className="block">
                   <h3 className="text-[25px] font-Poppins uppercase dark:text-white text-black">
@@ -142,8 +144,8 @@ const AdminSidebar = () => {
           </MenuItem>
 
           {!isCollapsed && (
-            <Box mb="25px">
-              <Box display="flex" justifyContent="center" alignItems="center">
+            <Box sx={{ mb: "25px" }}>
+              <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
                 <Image
                   alt="profile-user"
                   width={100}
@@ -156,7 +158,7 @@ const AdminSidebar = () => {
                   }}
                 />
               </Box>
-              <Box textAlign="center">
+              <Box sx={{ textAlign: "center" }}>
                 <Typography
                   variant="h4"
                   className="!text-[20px] text-black dark:text-[#ffffffc1]"
@@ -175,7 +177,7 @@ const AdminSidebar = () => {
             </Box>
           )}
 
-          <Box paddingLeft={isCollapsed ? undefined : "10%"}>
+          <Box sx={{ pl: isCollapsed ? undefined : "10%" }}>
             <Item
               title="Dashboard"
               to="/admin"

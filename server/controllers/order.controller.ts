@@ -87,14 +87,18 @@ export const createOrder = CatchAsyncError(
         return next(new ErrorHandler(error.message, 500));
       }
 
-      user?.courses.push(course?._id);
+      if (course?._id) {
+        user?.courses.push({ courseId: String(course._id) });
+      }
 
-      await redis.set(req.user?._id, JSON.stringify(user));
+      if (req.user?._id) {
+        await redis.set(String(req.user._id), JSON.stringify(user));
+      }
 
       await user?.save();
 
       await NotificationModel.create({
-        user: user?._id,
+        user: String(user?._id || ""),
         title: "New Order",
         message: `You have a new order from ${course?.name}`,
       });
@@ -170,14 +174,18 @@ export const createMobileOrder = CatchAsyncError(
         return next(new ErrorHandler(error.message, 500));
       }
 
-      user?.courses.push(course?._id);
+      if (course?._id) {
+        user?.courses.push({ courseId: String(course._id) });
+      }
 
-      await redis.set(req.user?._id, JSON.stringify(user));
+      if (req.user?._id) {
+        await redis.set(String(req.user._id), JSON.stringify(user));
+      }
 
       await user?.save();
 
       await NotificationModel.create({
-        user: user?._id,
+        user: String(user?._id || ""),
         title: "New Order",
         message: `You have a new order from ${course?.name}`,
       });

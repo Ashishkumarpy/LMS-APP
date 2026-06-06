@@ -92,12 +92,12 @@ const AllInvoices = ({ isDashboard }: Props) => {
       {isLoading ? (
         <Loader />
       ) : (
-        <Box m={isDashboard ? "0" : "40px"}>
+        <Box sx={{ m: isDashboard ? "0" : "40px" }}>
           <Box
-            m={isDashboard ? "0" : "40px 0 0 0"}
-            height={isDashboard ? "35vh" : "90vh"}
-            overflow={"hidden"}
             sx={{
+              m: isDashboard ? "0" : "40px 0 0 0",
+              height: isDashboard ? "35vh" : "90vh",
+              overflow: "hidden",
               "& .MuiDataGrid-root": {
                 border: "none",
                 outline: "none",
@@ -150,7 +150,7 @@ const AllInvoices = ({ isDashboard }: Props) => {
               checkboxSelection={isDashboard ? false : true}
               rows={rows}
               columns={columns}
-              components={isDashboard ? {} : { Toolbar: GridToolbar }}
+              slots={isDashboard ? {} : { toolbar: GridToolbar }}
             />
           </Box>
         </Box>

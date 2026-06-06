@@ -103,7 +103,7 @@ export default function SearchInput({ homeScreen }: { homeScreen?: boolean }) {
             style={styles.searchIconContainer}
             onPress={() => router.push("/(tabs)/search")}
           >
-            <AntDesign name="search1" size={20} color={"#fff"} />
+            <AntDesign name="search" size={20} color={"#fff"} />
           </TouchableOpacity>
         </View>
       </View>

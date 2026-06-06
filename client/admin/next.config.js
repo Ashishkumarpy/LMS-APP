@@ -4,7 +4,10 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 
 const nextConfig = {
   images: {
-    domains: ["res.cloudinary.com", "randomuser.me"],
+    remotePatterns: [
+      { protocol: "https", hostname: "res.cloudinary.com" },
+      { protocol: "https", hostname: "randomuser.me" },
+    ],
   },
   // Other Next.js configuration options can go here
 };

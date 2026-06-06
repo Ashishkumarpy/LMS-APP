@@ -1,0 +1,43 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# environment files
+.env
+.env.*
+!.env.example
+!.env.sample
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.sample
+
+# build outputs and framework caches
+build/
+**/build/
+dist/
+**/dist/
+.next/
+**/.next/
+.expo/
+**/.expo/
+web-build/
+**/web-build/
+expo-env.d.ts
+**/expo-env.d.ts
+*.tsbuildinfo
+
+# logs and diagnostics
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# local tooling and editor state
+.codex-tools/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db

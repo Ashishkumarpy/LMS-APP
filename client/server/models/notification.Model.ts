@@ -4,7 +4,7 @@ export interface INotification extends Document{
    title: string;
    message: string;
    status: string;
-   userId: string;
+   user?: string;
 }
 
 const notificationSchema = new Schema<INotification>({
@@ -20,6 +20,9 @@ const notificationSchema = new Schema<INotification>({
         type: String,
         required: true,
         default: "unread"
+    },
+    user:{
+        type: String,
     }
 },{timestamps: true});
 

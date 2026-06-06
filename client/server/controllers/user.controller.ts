@@ -175,7 +175,7 @@
       try {
         res.cookie("access_token", "", { maxAge: 1 });
         res.cookie("refresh_token", "", { maxAge: 1 });
-        const userId = req.user?._id || "";
+        const userId = req.user?._id ? String(req.user._id) : "";
         redis.del(userId);
         res.status(200).json({
           success: true,
@@ -226,7 +226,7 @@
   export const getUserInfo = CatchAsyncError(
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const userId = req.user?._id;
+        const userId = String(req.user?._id);
         getUserById(userId, res);
       } catch (error: any) {
         return next(new ErrorHandler(error.message, 400));
@@ -247,7 +247,11 @@
         const { email, name, avatar } = req.body as ISocialAuthBody;
         const user = await userModel.findOne({ email });
         if (!user) {
-          const newUser = await userModel.create({ email, name, avatar });
+          const newUser = await userModel.create({
+            email,
+            name,
+            avatar: { public_id: "", url: avatar },
+          });
           sendToken(newUser, 200, res);
         } else {
           sendToken(user, 200, res);
@@ -278,7 +282,7 @@
 
         await user?.save();
 
-        await redis.set(userId, JSON.stringify(user));
+        await redis.set(String(userId), JSON.stringify(user));
 
         res.status(201).json({
           success: true,
@@ -321,7 +325,9 @@
 
         await user.save();
 
-        await redis.set(req.user?._id, JSON.stringify(user));
+        if (req.user?._id) {
+          await redis.set(String(req.user._id), JSON.stringify(user));
+        }
 
         res.status(201).json({
           success: true,
@@ -375,7 +381,7 @@
 
         await user?.save();
 
-        await redis.set(userId, JSON.stringify(user));
+        await redis.set(String(userId), JSON.stringify(user));
 
         res.status(200).json({
           success: true,
@@ -406,7 +412,7 @@
         const { email, role } = req.body;
         const isUserExist = await userModel.findOne({ email });
         if (isUserExist) {
-          const id = isUserExist._id;
+          const id = String(isUserExist._id);
           updateUserRoleService(res, id, role);
         } else {
           res.status(400).json({
@@ -424,7 +430,7 @@
   export const deleteUser = CatchAsyncError(
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const { id } = req.params;
+        const id = String(req.params.id);
 
         const user = await userModel.findById(id);
 

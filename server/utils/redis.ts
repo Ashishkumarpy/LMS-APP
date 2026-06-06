@@ -3,19 +3,26 @@ require("dotenv").config();
 
 const redisClient = () => {
   try {
-    const redis = new Redis({
-      host: "stunning-wombat-42762.upstash.io",
-      port: 6379,
-      username: "default",
-      password: "AacKAAIjcDE2OTZkNmQ5ZmYzNDU0MzhhYTBjMDBhMjk3NWQ0YzRlZXAxMA",
-      tls: {}, // Enable TLS without additional options
-      enableReadyCheck: true,
-      maxRetriesPerRequest: 3,
-      retryStrategy(times: number) {
-        const delay = Math.min(times * 50, 2000);
-        return delay;
-      },
-    });
+    const redisUrl = process.env.REDIS_URL;
+    const redis = redisUrl
+      ? new Redis(redisUrl, {
+          maxRetriesPerRequest: 3,
+          retryStrategy(times: number) {
+            return Math.min(times * 50, 2000);
+          },
+        })
+      : new Redis({
+          host: process.env.REDIS_HOST?.replace(/^https?:\/\//, ""),
+          port: parseInt(process.env.REDIS_PORT || "6379", 10),
+          username: process.env.REDIS_USERNAME || "default",
+          password: process.env.REDIS_PASSWORD,
+          tls: {}, // Enable TLS without additional options
+          enableReadyCheck: true,
+          maxRetriesPerRequest: 3,
+          retryStrategy(times: number) {
+            return Math.min(times * 50, 2000);
+          },
+        });
 
     redis.on("connect", () => {
       console.log("Redis connected successfully");

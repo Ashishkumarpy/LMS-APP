@@ -43,7 +43,7 @@ export const editCourse = CatchAsyncError(
 
       const thumbnail = data.thumbnail;
 
-      const courseId = req.params.id;
+      const courseId = String(req.params.id);
 
       const courseData = (await CourseModel.findById(courseId)) as any;
 
@@ -89,7 +89,7 @@ export const editCourse = CatchAsyncError(
 export const getSingleCourse = CatchAsyncError(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const courseId = req.params.id;
+      const courseId = String(req.params.id);
 
       const isCacheExist = await redis.get(courseId);
 
@@ -100,7 +100,7 @@ export const getSingleCourse = CatchAsyncError(
           course,
         });
       } else {
-        const course = await CourseModel.findById(req.params.id).select(
+        const course = await CourseModel.findById(courseId).select(
           "-courseData.videoUrl -courseData.suggestion -courseData.questions -courseData.links"
         );
 
@@ -140,10 +140,10 @@ export const getCourseByUser = CatchAsyncError(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userCourseList = req.user?.courses;
-      const courseId = req.params.id;
+      const courseId = String(req.params.id);
 
       const courseExists = userCourseList?.find(
-        (course: any) => course._id.toString() === courseId
+        (course: any) => String(course.courseId || course._id) === courseId
       );
 
       if (!courseExists) {
@@ -203,7 +203,7 @@ export const addQuestion = CatchAsyncError(
       courseContent.questions.push(newQuestion);
 
       await NotificationModel.create({
-        user: req.user?._id,
+        user: String(req.user?._id || ""),
         title: "New Question Received",
         message: `You have a new question in ${courseContent.title}`,
       });
@@ -273,7 +273,7 @@ export const addAnswer = CatchAsyncError(
       if (req.user?._id === question.user._id) {
         // create a notification
         await NotificationModel.create({
-          user: req.user?._id,
+          user: String(req.user?._id || ""),
           title: "New Question Reply Received",
           message: `You have a new question reply in ${courseContent.title}`,
         });
@@ -322,11 +322,11 @@ export const addReview = CatchAsyncError(
     try {
       const userCourseList = req.user?.courses;
 
-      const courseId = req.params.id;
+      const courseId = String(req.params.id);
 
       // check if courseId already exists in userCourseList based on _id
       const courseExists = userCourseList?.some(
-        (course: any) => course._id.toString() === courseId.toString()
+        (course: any) => String(course.courseId || course._id) === courseId
       );
 
       if (!courseExists) {
@@ -363,7 +363,7 @@ export const addReview = CatchAsyncError(
 
       // create notification
       await NotificationModel.create({
-        user: req.user?._id,
+        user: String(req.user?._id || ""),
         title: "New Review Received",
         message: `${req.user?.name} has given a review in ${course?.name}`,
       });
@@ -445,7 +445,7 @@ export const getAdminAllCourses = CatchAsyncError(
 export const deleteCourse = CatchAsyncError(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { id } = req.params;
+      const id = String(req.params.id);
 
       const course = await CourseModel.findById(id);
 
