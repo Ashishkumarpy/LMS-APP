@@ -33,6 +33,8 @@ interface ICourseData extends Document {
 }
 
  export interface ICourse extends Document {
+  tenantId?: mongoose.Types.ObjectId | null;
+  instructorId?: mongoose.Types.ObjectId | null;
   name: string;
   description: string;
   categories: string;
@@ -85,6 +87,18 @@ const courseDataSchema = new Schema<ICourseData>({
 });
 
 const courseSchema = new Schema<ICourse>({
+  tenantId: {
+    type: Schema.Types.ObjectId,
+    ref: "Tenant",
+    default: null,
+    index: true,
+  },
+  instructorId: {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+    default: null,
+    index: true,
+  },
   name: {
     type: String,
     required: true,

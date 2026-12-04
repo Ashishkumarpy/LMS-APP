@@ -16,23 +16,27 @@ export const styles = StyleSheet.create({
   logo: {
     width: wp("23%"),
     height: hp("10%"),
+    resizeMode: "contain",
   },
   titleWrapper: {
     flexDirection: "row",
+    maxWidth: wp("88%"),
+    alignItems: "center",
+    justifyContent: "center",
   },
   titleTextShape1: {
     position: "absolute",
-    left: -28,
-    top: -20,
+    left: -18,
+    top: -16,
   },
   titleText: {
-    fontSize: hp("4%"),
+    fontSize: Math.min(34, hp("3.8%")),
     textAlign: "center",
   },
   titleTextShape2: {
     position: "absolute",
-    right: -40,
-    top: -20,
+    right: -22,
+    top: -16,
   },
   titleShape3: {
     position: "absolute",
@@ -48,10 +52,12 @@ export const styles = StyleSheet.create({
   },
   buttonWrapper: {
     backgroundColor: "#2467EC",
-    width: wp("92%"),
-    paddingVertical: 18,
-    borderRadius: 4,
-    marginTop: 40,
+    width: wp("90%"),
+    maxWidth: 420,
+    alignSelf: "center",
+    paddingVertical: 16,
+    borderRadius: 6,
+    marginTop: 32,
   },
   buttonText: {
     color: "white",
@@ -60,10 +66,11 @@ export const styles = StyleSheet.create({
   welcomeButtonStyle: {
     backgroundColor: "#2467EC",
     width: responsiveWidth(88),
-    height: responsiveHeight(5.5),
+    maxWidth: 420,
+    height: Math.max(46, responsiveHeight(5.8)),
     alignSelf: "center",
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 5,
+    borderRadius: 6,
   },
 });

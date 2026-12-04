@@ -20,7 +20,7 @@ const CourseInformation: FC<Props> = ({
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    if (data) {
+    if (data?.layout?.categories) {
       setCategories(data.layout.categories);
     }
   }, [data]);
@@ -169,16 +169,22 @@ const CourseInformation: FC<Props> = ({
             <select
               name=""
               id=""
-              className={`${styles.input}`}
+              className={`${styles.input} dark:bg-[#111C43] dark:text-white`}
               value={courseInfo.category}
               onChange={(e: any) =>
                 setCourseInfo({ ...courseInfo, categories: e.target.value })
               }
             >
-              <option value="">Select Category</option>
+              <option value="" className="dark:bg-[#111C43] dark:text-white">
+                Select Category
+              </option>
               {categories &&
                 categories.map((item: any) => (
-                  <option value={item.title} key={item._id}>
+                  <option
+                    value={item.title}
+                    key={item._id}
+                    className="dark:bg-[#111C43] dark:text-white"
+                  >
                     {item.title}
                   </option>
                 ))}

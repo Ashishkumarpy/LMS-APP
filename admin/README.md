@@ -1,6 +1,6 @@
-# Admin Dashboard
+# Web & Super Admin Console
 
-Next.js dashboard for LMS administration and course browsing. It uses App Router pages, Redux Toolkit Query for API calls, Socket.IO for realtime updates, MUI for dashboard tables, Tailwind CSS for utility styling, and NextAuth for social auth.
+Next.js 16 application combining the public LMS website (`/`) and the multi-tenant **Super Admin & Tenant Admin Console** (`/admin/*`). Built with Tailwind CSS v4, **shadcn/ui**, **Framer Motion**, Redux Toolkit Query, NextAuth (Google & GitHub), MUI DataGrid, and Recharts.
 
 ## Commands
 
@@ -11,34 +11,39 @@ npm run build
 npm start
 ```
 
-Default local URL:
-
-```text
-http://localhost:3000
-```
+Default local URL: `http://localhost:3000`
 
 ## Environment
 
-Use `admin/.env`:
+Use `admin/.env` or `admin/.env.local`:
 
 ```env
 NEXT_PUBLIC_SERVER_URI=http://localhost:8000/api/v1
 NEXT_PUBLIC_SOCKET_SERVER_URI=http://localhost:8000
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GITHUB_CLIENT_ID=your_github_client_id
+GITHUB_CLIENT_SECRET=your_github_client_secret
+NEXTAUTH_SECRET=your_random_nextauth_secret
 ```
 
-## Folder Map
+## Routes & Folder Map
 
-- `app` - App Router layout, pages, providers, styles, hooks, utilities, and components.
-- `app/admin` - admin dashboard route pages.
-- `app/components` - reusable UI components.
-- `pages/api/auth` - NextAuth route handler.
-- `redux/features` - RTK Query API slices and auth state.
-- `public/assests` - static images used by the dashboard.
+- `app/page.tsx` — Integrated public website (live course catalog, category filters, security architecture, FAQ, and OAuth/email `AuthModal`).
+- `app/admin/` — Admin & Super Admin console routes:
+  - `/admin` — Product & analytics overview
+  - `/admin/tenants` — Multi-tenant organizations, quotas, status toggles, and console tenant scoping
+  - `/admin/security` — Active Devices & Sessions (remote revoke), Connected Accounts (Google/GitHub/Credentials), and Activity History
+  - `/admin/audit-logs` — Filterable, paginated security audit trail with CSV export
+  - `/admin/users`, `/admin/courses`, `/admin/create-course`, `/admin/invoices`, `/admin/team`, `/admin/hero`, `/admin/faq`, `/admin/categories`
+- `components/ui/` — shadcn/ui primitives (`button`, `card`, `badge`, `input`, `dialog`, `tabs`).
+- `pages/api/auth/[...nextauth].ts` — NextAuth Google & GitHub providers passing `idToken` / `accessToken` for backend verification.
+- `redux/features/` — RTK Query slices (`apiSlice`, `authApi`, `superAdminApi`, `coursesApi`, `ordersApi`, etc.) with automatic `x-tenant-id` scoping and 401 refresh retry.
 
-## Admin Access
+## Console Access Roles
 
-Users become admins by setting their MongoDB user document fields:
+Allowed console roles: `super_admin`, `tenant_admin`, `admin`, and `instructor`:
 
 ```json
-{ "role": "admin", "isVerified": true }
+{ "role": "super_admin", "isVerified": true }
 ```

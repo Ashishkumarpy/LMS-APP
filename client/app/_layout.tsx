@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import "react-native-reanimated";
 import { Stack } from "expo-router";
 import { ToastProvider } from "react-native-toast-notifications";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LogBox } from "react-native";
 
 export {
@@ -45,7 +46,8 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   return (
-    <ToastProvider>
+    <SafeAreaProvider>
+      <ToastProvider>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(routes)/welcome-intro/index" />
@@ -93,6 +95,7 @@ function RootLayoutNav() {
           }}
         />
       </Stack>
-    </ToastProvider>
+      </ToastProvider>
+    </SafeAreaProvider>
   );
 }

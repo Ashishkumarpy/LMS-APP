@@ -37,6 +37,11 @@ pnpm-debug.log*
 # local tooling and editor state
 .codex-tools/
 .vscode/
+.serena/
+
+# dev server output
+server_dev_err.txt
+server_dev_out.txt
 
 # OS files
 .DS_Store

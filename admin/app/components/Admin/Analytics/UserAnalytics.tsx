@@ -1,94 +1,106 @@
 import { styles } from "@/app/styles/style";
 import { useGetUsersAnalyticsQuery } from "@/redux/features/analytics/analyticsApi";
-import React, { FC } from "react";
+import React from "react";
 import {
   AreaChart,
   Area,
   XAxis,
   YAxis,
+  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import Loader from "../../Loader/Loader"
+import Loader from "../../Loader/Loader";
 
 type Props = {
   isDashboard?: boolean;
-}
+};
 
-// const analyticsData = [
-//     { name: "January 2023", count: 440 },
-//     { name: "February 2023", count: 8200 },
-//     { name: "March 2023", count: 4033 },
-//     { name: "April 2023", count: 4502 },
-//     { name: "May 2023", count: 2042 },
-//     { name: "Jun 2023", count: 3454 },
-//     { name: "July 2023", count: 356 },
-//     { name: "Aug 2023", count: 5667 },
-//     { name: "Sept 2023", count: 1320 },
-//     { name: "Oct 2023", count: 6526 },
-//     { name: "Nov 2023", count: 5480 },
-//     { name: "December 2023", count: 485 },
-//   ];
-
-const UserAnalytics = ({isDashboard}:Props) => {
+const UserAnalytics = ({ isDashboard }: Props) => {
   const { data, isLoading } = useGetUsersAnalyticsQuery({});
 
- const analyticsData: any = [];
+  const analyticsData: { name: string; count: number }[] = [];
 
-  data &&
-    data.users.last12Months.forEach((item: any) => {
-      analyticsData.push({ name: item.month, count: item.count });
-    });
-
+  data?.users?.last12Months?.forEach((item: any) => {
+    analyticsData.push({ name: item.month, count: item.count });
+  });
 
   return (
     <>
-      {
-        isLoading ? (
-            <Loader />
-        ) : (
-            <div className={`${!isDashboard ? "mt-[50px]" : "mt-[50px] dark:bg-[#111C43] shadow-sm pb-5 rounded-sm"}`}>
-            <div className={`${isDashboard ? "!ml-8 mb-5" : ''}`}>
-            <h1 className={`${styles.title} ${isDashboard && '!text-[20px]'} px-5 !text-start`}>
-               Users Analytics
-             </h1>
-             {
-               !isDashboard && (
-                 <p className={`${styles.label} px-5`}>
-                 Last 12 months analytics data{" "}
-               </p>
-               )
-             }
+      {isLoading ? (
+        <Loader />
+      ) : (
+        <div className={isDashboard ? "" : "p-6"}>
+          <div className="bg-white dark:bg-[#111C43] rounded-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-base sm:text-lg font-semibold font-Poppins text-slate-900 dark:text-white">
+                  User Growth
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  New learner registrations over the last 12 months
+                </p>
+              </div>
+              <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
+                12M Trend
+              </span>
             </div>
 
-         <div className={`w-full ${isDashboard ? 'h-[30vh]' : 'h-screen'} flex items-center justify-center`}>
-           <ResponsiveContainer width={isDashboard ? '100%' : '90%'} height={!isDashboard ? "50%" : '100%'}>
-             <AreaChart
-               data={analyticsData}
-               margin={{
-                 top: 20,
-                 right: 30,
-                 left: 0,
-                 bottom: 0,
-               }}
-             >
-               <XAxis dataKey="name" />
-               <YAxis />
-               <Tooltip />
-               <Area
-                 type="monotone"
-                 dataKey="count"
-                 stroke="#4d62d9"
-                 fill="#4d62d9"
-               />
-             </AreaChart>
-           </ResponsiveContainer>
-         </div>
-       </div>
-        )
-      }
+            <div className={`w-full ${isDashboard ? "h-[270px]" : "h-[420px]"}`}>
+              <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={analyticsData}
+                margin={{
+                  top: 10,
+                  right: 16,
+                  left: -12,
+                  bottom: 0,
+                }}
+              >
+                <defs>
+                  <linearGradient id="userGrowthFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.2} vertical={false} />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 11, fill: "#94a3b8" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: "#94a3b8" }}
+                  axisLine={false}
+                  tickLine={false}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#0f172a",
+                    border: "1px solid #1e293b",
+                    borderRadius: "8px",
+                    color: "#f8fafc",
+                    fontSize: "12px",
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="count"
+                  name="Users"
+                  stroke="#6366f1"
+                  strokeWidth={2.5}
+                  fill="url(#userGrowthFill)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          </div>
+        </div>
+      )}
     </>
-  )
-}
+  );
+};
 
-export default UserAnalytics
+export default UserAnalytics;

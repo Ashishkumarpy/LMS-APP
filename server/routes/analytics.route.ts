@@ -10,21 +10,21 @@ const analyticsRouter = express.Router();
 analyticsRouter.get(
   "/get-users-analytics",
   isAuthenticated,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "tenant_admin", "super_admin"),
   getUsersAnalytics
 );
 
 analyticsRouter.get(
   "/get-orders-analytics",
   isAuthenticated,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "tenant_admin", "super_admin"),
   getOrderAnalytics
 );
 
 analyticsRouter.get(
   "/get-courses-analytics",
   isAuthenticated,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "tenant_admin", "super_admin"),
   getCoursesAnalytics
 );
 

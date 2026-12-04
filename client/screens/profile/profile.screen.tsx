@@ -2,12 +2,14 @@ import Loader from "@/components/loader/loader";
 import useUser from "@/hooks/auth/useUser";
 import {
   AntDesign,
+  Feather,
   FontAwesome,
   Ionicons,
   MaterialCommunityIcons,
 } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { View, Text, ScrollView, Image, TouchableOpacity } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   useFonts,
   Raleway_600SemiBold,
@@ -20,15 +22,14 @@ import {
 } from "@expo-google-fonts/nunito";
 import { useState } from "react";
 import * as ImagePicker from "expo-image-picker";
-import * as FileSystem from "expo-file-system";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import { SERVER_URI } from "@/utils/uri";
 import { router } from "expo-router";
 
 export default function ProfileScreen() {
-  const { user, loading, setRefetch } = useUser();
-  const [image, setImage] = useState<any>(null);
+  const { user, loading, setRefetch, refetch } = useUser();
+  const [image, setImage] = useState<string | null>(null);
   const [loader, setLoader] = useState(false);
 
   let [fontsLoaded, fontError] = useFonts({
@@ -46,23 +47,21 @@ export default function ProfileScreen() {
   const logoutHandler = async () => {
     await AsyncStorage.removeItem("access_token");
     await AsyncStorage.removeItem("refresh_token");
-    router.push("/(routes)/login");
+    router.replace("/(routes)/login");
   };
 
   const pickImage = async () => {
-    let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.All,
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
       allowsEditing: true,
-      aspect: [4, 3],
-      quality: 1,
+      aspect: [1, 1],
+      quality: 0.8,
+      base64: true,
     });
 
-    if (!result.canceled) {
-      const base64 = await FileSystem.readAsStringAsync(result.assets[0].uri, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
+    if (!result.canceled && result.assets[0]?.base64) {
       setLoader(true);
-      const base64Image = `data:image/jpeg;base64,${base64}`;
+      const base64Image = `data:image/jpeg;base64,${result.assets[0].base64}`;
       setImage(base64Image);
 
       const accessToken = await AsyncStorage.getItem("access_token");
@@ -71,9 +70,7 @@ export default function ProfileScreen() {
       try {
         const response = await axios.put(
           `${SERVER_URI}/update-user-avatar`,
-          {
-            avatar: base64Image,
-          },
+          { avatar: base64Image },
           {
             headers: {
               "access-token": accessToken,
@@ -82,230 +79,404 @@ export default function ProfileScreen() {
           }
         );
         if (response.data) {
-          setRefetch(true);
-          setLoader(false);
+          setRefetch(!refetch);
         }
       } catch (error) {
-        setLoader(false);
         console.log(error);
+      } finally {
+        setLoader(false);
       }
     }
   };
 
+  if (loader || loading) {
+    return <Loader />;
+  }
+
+  const enrolledCount = user?.courses?.length ?? 0;
+
   return (
-    <>
-      {loader || loading ? (
-        <Loader />
-      ) : (
-        <LinearGradient
-          colors={["#E5ECF9", "#F6F7F9"]}
-          style={{ flex: 1, paddingTop: 80 }}
+    <LinearGradient colors={["#F8FAFC", "#EFF6FF"]} style={{ flex: 1 }}>
+      <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
         >
-          <ScrollView>
-            <View style={{ flexDirection: "row", justifyContent: "center" }}>
-              <View style={{ position: "relative" }}>
-                <Image
-                  source={{
-                    uri:
-                      image ||
-                      user?.avatar?.url ||
-                      "https://res.cloudinary.com/dshp9jnuy/image/upload/v1665822253/avatars/nrxsg8sd9iy10bbsoenn.png",
-                  }}
-                  style={{ width: 90, height: 90, borderRadius: 100 }}
-                />
-                <TouchableOpacity
+          <Text
+            style={{
+              fontSize: 22,
+              color: "#0F172A",
+              fontFamily: "Raleway_700Bold",
+              marginBottom: 16,
+            }}
+          >
+            Account
+          </Text>
+
+          {/* Profile Hero Card */}
+          <View
+            style={{
+              backgroundColor: "#FFFFFF",
+              borderRadius: 16,
+              padding: 20,
+              alignItems: "center",
+              borderWidth: 1,
+              borderColor: "#E2E8F0",
+              shadowColor: "#0F172A",
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.05,
+              shadowRadius: 8,
+              elevation: 2,
+            }}
+          >
+            <View style={{ position: "relative" }}>
+              <Image
+                source={{
+                  uri:
+                    image ||
+                    user?.avatar?.url ||
+                    "https://res.cloudinary.com/dshp9jnuy/image/upload/v1665822253/avatars/nrxsg8sd9iy10bbsoenn.png",
+                }}
+                style={{
+                  width: 88,
+                  height: 88,
+                  borderRadius: 44,
+                  borderWidth: 3,
+                  borderColor: "#EFF6FF",
+                }}
+              />
+              <TouchableOpacity
+                style={{
+                  position: "absolute",
+                  bottom: 0,
+                  right: 0,
+                  width: 30,
+                  height: 30,
+                  backgroundColor: "#2467EC",
+                  borderRadius: 15,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderWidth: 2,
+                  borderColor: "#FFFFFF",
+                }}
+                onPress={pickImage}
+              >
+                <Ionicons name="camera-outline" size={16} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
+
+            <Text
+              style={{
+                fontSize: 20,
+                color: "#0F172A",
+                fontFamily: "Raleway_700Bold",
+                marginTop: 12,
+              }}
+            >
+              {user?.name || "Learner"}
+            </Text>
+            {user?.email ? (
+              <Text
+                style={{
+                  fontSize: 13,
+                  color: "#64748B",
+                  fontFamily: "Nunito_400Regular",
+                  marginTop: 2,
+                }}
+              >
+                {user.email}
+              </Text>
+            ) : null}
+
+            <View
+              style={{
+                marginTop: 10,
+                backgroundColor: "#EFF6FF",
+                paddingHorizontal: 12,
+                paddingVertical: 4,
+                borderRadius: 20,
+              }}
+            >
+              <Text
+                style={{
+                  color: "#2467EC",
+                  fontSize: 11,
+                  fontFamily: "Nunito_700Bold",
+                  textTransform: "uppercase",
+                }}
+              >
+                {(user as any)?.role || "student"}
+              </Text>
+            </View>
+
+            {/* Stats Row */}
+            <View
+              style={{
+                flexDirection: "row",
+                width: "100%",
+                marginTop: 18,
+                paddingTop: 16,
+                borderTopWidth: 1,
+                borderTopColor: "#F1F5F9",
+              }}
+            >
+              <View style={{ flex: 1, alignItems: "center" }}>
+                <Text
                   style={{
-                    position: "absolute",
-                    bottom: 5,
-                    right: 0,
-                    width: 30,
-                    height: 30,
-                    backgroundColor: "#f5f5f5",
-                    borderRadius: 100,
-                    flexDirection: "row",
+                    fontSize: 18,
+                    color: "#0F172A",
+                    fontFamily: "Nunito_700Bold",
+                  }}
+                >
+                  {enrolledCount}
+                </Text>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: "#64748B",
+                    fontFamily: "Nunito_400Regular",
+                  }}
+                >
+                  Enrolled
+                </Text>
+              </View>
+              <View style={{ width: 1, backgroundColor: "#F1F5F9" }} />
+              <View style={{ flex: 1, alignItems: "center" }}>
+                <Text
+                  style={{
+                    fontSize: 18,
+                    color: "#059669",
+                    fontFamily: "Nunito_700Bold",
+                  }}
+                >
+                  {(user as any)?.isVerified ? "Verified" : "Active"}
+                </Text>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: "#64748B",
+                    fontFamily: "Nunito_400Regular",
+                  }}
+                >
+                  Status
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Menu Section */}
+          <Text
+            style={{
+              fontSize: 13,
+              color: "#64748B",
+              fontFamily: "Nunito_700Bold",
+              textTransform: "uppercase",
+              marginTop: 22,
+              marginBottom: 10,
+              marginLeft: 4,
+            }}
+          >
+            Account & Learning
+          </Text>
+
+          <View
+            style={{
+              backgroundColor: "#FFFFFF",
+              borderRadius: 14,
+              borderWidth: 1,
+              borderColor: "#E2E8F0",
+              overflow: "hidden",
+            }}
+          >
+            <TouchableOpacity
+              onPress={() => router.push("/(routes)/profile-details")}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: 16,
+                borderBottomWidth: 1,
+                borderBottomColor: "#F1F5F9",
+              }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+                <View
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 10,
+                    backgroundColor: "#EFF6FF",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
-                  onPress={pickImage}
                 >
-                  <Ionicons name="camera-outline" size={25} />
-                </TouchableOpacity>
+                  <FontAwesome name="user-o" size={18} color="#2467EC" />
+                </View>
+                <View>
+                  <Text
+                    style={{
+                      fontSize: 15,
+                      color: "#0F172A",
+                      fontFamily: "Nunito_700Bold",
+                    }}
+                  >
+                    Detail Profile
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: "#64748B",
+                      fontFamily: "Nunito_400Regular",
+                    }}
+                  >
+                    Account information & settings
+                  </Text>
+                </View>
               </View>
-            </View>
-            <Text
+              <AntDesign name="right" size={16} color="#94A3B8" />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => router.push("/(routes)/enrolled-courses")}
               style={{
-                textAlign: "center",
-                fontSize: 25,
-                paddingTop: 10,
-                fontWeight: "600",
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: 16,
+                borderBottomWidth: 1,
+                borderBottomColor: "#F1F5F9",
               }}
             >
-              {user?.name}
-            </Text>
-            <View style={{ marginHorizontal: 16, marginTop: 30 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+                <View
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 10,
+                    backgroundColor: "#ECFDF5",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <MaterialCommunityIcons
+                    name="book-account-outline"
+                    size={20}
+                    color="#059669"
+                  />
+                </View>
+                <View>
+                  <Text
+                    style={{
+                      fontSize: 15,
+                      color: "#0F172A",
+                      fontFamily: "Nunito_700Bold",
+                    }}
+                  >
+                    Enrolled Courses
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: "#64748B",
+                      fontFamily: "Nunito_400Regular",
+                    }}
+                  >
+                    Continue your active courses
+                  </Text>
+                </View>
+              </View>
+              <AntDesign name="right" size={16} color="#94A3B8" />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => router.push("/(routes)/cart")}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: 16,
+              }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+                <View
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 10,
+                    backgroundColor: "#FEF3C7",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Feather name="shopping-bag" size={18} color="#D97706" />
+                </View>
+                <View>
+                  <Text
+                    style={{
+                      fontSize: 15,
+                      color: "#0F172A",
+                      fontFamily: "Nunito_700Bold",
+                    }}
+                  >
+                    Shopping Cart
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: "#64748B",
+                      fontFamily: "Nunito_400Regular",
+                    }}
+                  >
+                    Review saved courses & checkout
+                  </Text>
+                </View>
+              </View>
+              <AntDesign name="right" size={16} color="#94A3B8" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Logout Card */}
+          <TouchableOpacity
+            onPress={logoutHandler}
+            style={{
+              marginTop: 16,
+              backgroundColor: "#FFFFFF",
+              borderRadius: 14,
+              borderWidth: 1,
+              borderColor: "#FECACA",
+              padding: 16,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+              <View
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 10,
+                  backgroundColor: "#FEF2F2",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Ionicons name="log-out-outline" size={20} color="#DC2626" />
+              </View>
               <Text
                 style={{
-                  fontSize: 20,
-                  marginBottom: 16,
-                  fontFamily: "Raleway_700Bold",
+                  fontSize: 15,
+                  color: "#DC2626",
+                  fontFamily: "Nunito_700Bold",
                 }}
               >
-                Account Details
+                Log Out
               </Text>
-              <TouchableOpacity
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  marginBottom: 20,
-                }}
-              >
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    columnGap: 30,
-                  }}
-                >
-                  <View
-                    style={{
-                      borderWidth: 2,
-                      borderColor: "#dde2ec",
-                      padding: 15,
-                      borderRadius: 100,
-                      width: 55,
-                      height: 55,
-                    }}
-                  >
-                    <FontAwesome
-                      style={{ alignSelf: "center" }}
-                      name="user-o"
-                      size={20}
-                      color={"black"}
-                    />
-                  </View>
-                  <View>
-                    <Text
-                      style={{ fontSize: 16, fontFamily: "Nunito_700Bold" }}
-                    >
-                      Detail Profile
-                    </Text>
-                    <Text
-                      style={{
-                        color: "#575757",
-                        fontFamily: "Nunito_400Regular",
-                      }}
-                    >
-                      Information Account
-                    </Text>
-                  </View>
-                </View>
-                <TouchableOpacity>
-                  <AntDesign name="right" size={26} color={"#CBD5E0"} />
-                </TouchableOpacity>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  marginBottom: 20,
-                }}
-                onPress={() => router.push("/(routes)/enrolled-courses")}
-              >
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    columnGap: 30,
-                  }}
-                >
-                  <View
-                    style={{
-                      borderWidth: 2,
-                      borderColor: "#dde2ec",
-                      padding: 15,
-                      borderRadius: 100,
-                      width: 55,
-                      height: 55,
-                    }}
-                  >
-                    <MaterialCommunityIcons
-                      style={{ alignSelf: "center" }}
-                      name="book-account-outline"
-                      size={20}
-                      color={"black"}
-                    />
-                  </View>
-                  <View>
-                    <Text
-                      style={{ fontSize: 16, fontFamily: "Nunito_700Bold" }}
-                    >
-                      Enrolled courses
-                    </Text>
-                    <Text
-                      style={{
-                        color: "#575757",
-                        fontFamily: "Nunito_400Regular",
-                      }}
-                    >
-                      The all enrolled courses
-                    </Text>
-                  </View>
-                </View>
-                <TouchableOpacity>
-                  <AntDesign name="right" size={26} color={"#CBD5E0"} />
-                </TouchableOpacity>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  marginBottom: 20,
-                }}
-                onPress={() => logoutHandler()}
-              >
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    columnGap: 30,
-                  }}
-                >
-                  <View
-                    style={{
-                      borderWidth: 2,
-                      borderColor: "#dde2ec",
-                      padding: 15,
-                      borderRadius: 100,
-                      width: 55,
-                      height: 55,
-                    }}
-                  >
-                    <Ionicons
-                      style={{ alignSelf: "center" }}
-                      name="log-out-outline"
-                      size={20}
-                      color={"black"}
-                    />
-                  </View>
-                  <TouchableOpacity onPress={() => logoutHandler()}>
-                    <Text
-                      style={{ fontSize: 16, fontFamily: "Nunito_700Bold" }}
-                    >
-                      Log Out
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-                <TouchableOpacity>
-                  <AntDesign name="right" size={26} color={"#CBD5E0"} />
-                </TouchableOpacity>
-              </TouchableOpacity>
             </View>
-          </ScrollView>
-        </LinearGradient>
-      )}
-    </>
+            <AntDesign name="right" size={16} color="#FCA5A5" />
+          </TouchableOpacity>
+        </ScrollView>
+      </SafeAreaView>
+    </LinearGradient>
   );
 }

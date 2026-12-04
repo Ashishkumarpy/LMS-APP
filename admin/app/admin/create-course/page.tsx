@@ -1,30 +1,16 @@
 "use client";
 import React from "react";
-import AdminSidebar from "../../components/Admin/sidebar/AdminSidebar";
-import Heading from "../../../app/utils/Heading";
+import AdminShell from "@/app/components/Admin/AdminShell";
 import CreateCourse from "../../components/Admin/Course/CreateCourse";
-import DashboardHeader from "../../../app/components/Admin/DashboardHeader";
 
-type Props = {};
-
-const page = (props: Props) => {
+const page = () => {
   return (
-    <div>
-      <Heading
-        title="Academy - Admin"
-        description="Academy is a platform for students to learn and get help from teachers"
-        keywords="Prograaming,MERN,Redux,Machine Learning"
-      />
-      <div className="flex">
-        <div className="1500px:w-[16%] w-1/5">
-          <AdminSidebar />
-        </div>
-        <div className="w-[85%]">
-          <DashboardHeader />
-          <CreateCourse />
-        </div>
-      </div>
-    </div>
+    <AdminShell
+      title="Create Course"
+      subtitle="Build and publish a new course with lessons and resources"
+    >
+      <CreateCourse />
+    </AdminShell>
   );
 };
 

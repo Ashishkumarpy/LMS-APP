@@ -8,11 +8,13 @@ import {
 export const styles = StyleSheet.create({
   container: {
     marginTop: 12,
-    height: hp("35%"),
+    height: Math.min(240, Math.max(170, hp("26%"))),
     marginHorizontal: 16,
+    borderRadius: 10,
+    overflow: "hidden",
   },
 
-  slide: { flex: 1 },
+  slide: { flex: 1, width: "100%", height: "100%" },
 
   background: {
     width: "100%",

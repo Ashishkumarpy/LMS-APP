@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { SERVER_URI } from "@/utils/uri";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -11,24 +11,29 @@ export default function useUser() {
 
   useEffect(() => {
     const subscription = async () => {
-      const accessToken = await AsyncStorage.getItem("access_token");
-      const refreshToken = await AsyncStorage.getItem("refresh_token");
+      try {
+        const accessToken = await AsyncStorage.getItem("access_token");
+        const refreshToken = await AsyncStorage.getItem("refresh_token");
 
-      await axios
-        .get(`${SERVER_URI}/me`, {
+        if (!accessToken || !refreshToken) {
+          setUser(undefined);
+          setLoading(false);
+          return;
+        }
+
+        const res: any = await axios.get(`${SERVER_URI}/me`, {
+          timeout: 8000,
           headers: {
             "access-token": accessToken,
             "refresh-token": refreshToken,
           },
-        })
-        .then((res: any) => {
-          setUser(res.data.user);
-          setLoading(false);
-        })
-        .catch((error: any) => {
-          setError(error?.message);
-          setLoading(false);
         });
+        setUser(res.data.user);
+      } catch (err: any) {
+        setError(err?.message || "Failed to fetch user");
+      } finally {
+        setLoading(false);
+      }
     };
     subscription();
   }, [refetch]);

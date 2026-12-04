@@ -1,4 +1,5 @@
 import { View, Text, Image } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   Nunito_400Regular,
   Nunito_600SemiBold,
@@ -24,7 +25,7 @@ export default function WelcomeIntroScreen() {
 
   const renderItem = ({ item }: { item: onboardingSwiperDataType }) => (
     <LinearGradient
-      colors={["#E5ECF9", "F6F7F9", "#E8EEF9"]}
+      colors={["#E5ECF9", "#F6F7F9", "#E8EEF9"]}
       style={{ flex: 1, paddingHorizontal: 16 }}
     >
       <View style={{ marginTop: 80 }}>
@@ -66,7 +67,8 @@ export default function WelcomeIntroScreen() {
   );
 
   return (
-    <AppIntroSlider
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#E8EEF9" }} edges={["bottom"]}>
+      <AppIntroSlider
       renderItem={renderItem}
       data={onboardingSwiperData}
       onDone={() => {
@@ -98,5 +100,6 @@ export default function WelcomeIntroScreen() {
       bottomButton={true}
       activeDotStyle={commonStyles.activeDotStyle}
     />
+    </SafeAreaView>
   );
 }

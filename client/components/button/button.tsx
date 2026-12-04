@@ -1,9 +1,8 @@
 import {
-  Dimensions,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  useWindowDimensions,
 } from "react-native";
 import React from "react";
 import { commonStyles } from "@/styles/common/common.styles";
@@ -15,15 +14,15 @@ export default function Button({
   title: string;
   onPress: () => void;
 }) {
-  const { width } = Dimensions.get("window");
+  const { width } = useWindowDimensions();
 
   return (
     <TouchableOpacity
       style={[
         commonStyles.buttonContainer,
         {
-          width: width * 1 - 150,
-          height: 40,
+          width: Math.min(width - 48, 360),
+          height: 46,
           alignItems: "center",
           flexDirection: "row",
           justifyContent: "center",

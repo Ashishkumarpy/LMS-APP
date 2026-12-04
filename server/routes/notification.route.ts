@@ -9,13 +9,13 @@ const notificationRoute = express.Router();
 notificationRoute.get(
   "/get-all-notifications",
   isAuthenticated,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "tenant_admin", "super_admin"),
   getNotifications
 );
 notificationRoute.put(
   "/update-notification/:id",
   isAuthenticated,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "tenant_admin", "super_admin"),
   updateNotification
 );
 

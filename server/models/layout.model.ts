@@ -15,6 +15,7 @@ export interface BannerImage extends Document{
 }
 
 interface Layout extends Document{
+    tenantId?: string | null;
     type: string;
     faq: FaqItem[];
     categories: Category[];
@@ -41,6 +42,7 @@ const bannerImageSchema = new Schema<BannerImage> ({
 
 
 const layoutSchema = new Schema<Layout>({
+   tenantId: { type: String, default: null, index: true },
    type:{type:String},
    faq: [faqSchema],
    categories: [categorySchema],

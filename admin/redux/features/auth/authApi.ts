@@ -7,17 +7,20 @@ type RegistrationResponse = {
   activationToken: string;
 };
 
-type RegistrationData = {};
+type RegistrationData = {
+  name: string;
+  email: string;
+  password: string;
+  tenantSlug?: string;
+};
 
 export const authApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
-    // endpoints here
     register: builder.mutation<RegistrationResponse, RegistrationData>({
       query: (data) => ({
         url: "registration",
         method: "POST",
         body: data,
-        credentials: "include" as const,
       }),
       async onQueryStarted(arg, { queryFulfilled, dispatch }) {
         try {
@@ -50,7 +53,6 @@ export const authApi = apiSlice.injectEndpoints({
           email,
           password,
         },
-        credentials: "include" as const,
       }),
       async onQueryStarted(arg, { queryFulfilled, dispatch }) {
         try {
@@ -70,15 +72,25 @@ export const authApi = apiSlice.injectEndpoints({
       },
     }),
     socialAuth: builder.mutation({
-      query: ({ email, name, avatar }) => ({
+      query: ({
+        provider,
+        idToken,
+        accessToken,
+        tenantSlug,
+      }: {
+        provider: "google" | "github";
+        idToken?: string;
+        accessToken?: string;
+        tenantSlug?: string;
+      }) => ({
         url: "social-auth",
         method: "POST",
         body: {
-          email,
-          name,
-          avatar,
+          provider,
+          idToken,
+          accessToken,
+          tenantSlug,
         },
-        credentials: "include" as const,
       }),
       async onQueryStarted(arg, { queryFulfilled, dispatch }) {
         try {
@@ -98,17 +110,26 @@ export const authApi = apiSlice.injectEndpoints({
         }
       },
     }),
+    forgotPassword: builder.mutation({
+      query: ({ email }: { email: string }) => ({
+        url: "forgot-password",
+        method: "POST",
+        body: { email },
+      }),
+    }),
     logOut: builder.query({
       query: () => ({
         url: "logout",
         method: "GET",
-        credentials: "include" as const,
       }),
       async onQueryStarted(arg, { queryFulfilled, dispatch }) {
         try {
+          await queryFulfilled;
+        } finally {
+          Cookies.remove("accessToken");
+          Cookies.remove("refreshToken");
+          Cookies.remove("activeTenantId");
           dispatch(userLoggedOut());
-        } catch (error: any) {
-          console.log(error);
         }
       },
     }),
@@ -120,5 +141,6 @@ export const {
   useActivationMutation,
   useLoginMutation,
   useSocialAuthMutation,
-  useLogOutQuery,
+  useForgotPasswordMutation,
+  useLazyLogOutQuery,
 } = authApi;

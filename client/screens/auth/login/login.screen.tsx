@@ -61,27 +61,10 @@ export default function LoginScreen() {
   }
 
   const handlePasswordValidation = (value: string) => {
-    const password = value;
-    const passwordSpecialCharacter = /(?=.*[!@#$&*])/;
-    const passwordOneNumber = /(?=.*[0-9])/;
-    const passwordSixValue = /(?=.{6,})/;
-
-    if (!passwordSpecialCharacter.test(password)) {
+    if (!value) {
       setError({
         ...error,
-        password: "Write at least one special character",
-      });
-      setUserInfo({ ...userInfo, password: "" });
-    } else if (!passwordOneNumber.test(password)) {
-      setError({
-        ...error,
-        password: "Write at least one number",
-      });
-      setUserInfo({ ...userInfo, password: "" });
-    } else if (!passwordSixValue.test(password)) {
-      setError({
-        ...error,
-        password: "Write at least 6 characters",
+        password: "Password is required",
       });
       setUserInfo({ ...userInfo, password: "" });
     } else {
@@ -106,7 +89,12 @@ export default function LoginScreen() {
       })
       .catch((error) => {
         console.log(error);
-        Toast.show("Email or password is not correct!", {
+        const message =
+          error?.response?.data?.message ||
+          (error?.response?.status
+            ? `Server error (${error.response.status})`
+            : "Network error: unable to reach server");
+        Toast.show(message, {
           type: "danger",
         });
       });

@@ -5,6 +5,23 @@ import jwt from "jsonwebtoken";
 
 const emailRegexPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export type UserRole =
+  | "user"
+  | "instructor"
+  | "admin"
+  | "tenant_admin"
+  | "super_admin";
+
+export interface IConnectedAccount {
+  provider: "google" | "github" | "credentials";
+  providerAccountId: string;
+  email?: string;
+  displayName?: string;
+  avatarUrl?: string;
+  linkedAt: Date;
+  lastUsedAt?: Date;
+}
+
 export interface IUser extends Document {
   name: string;
   email: string;
@@ -13,13 +30,45 @@ export interface IUser extends Document {
     public_id: string;
     url: string;
   };
-  role: string;
+  role: UserRole;
+  tenantId?: mongoose.Types.ObjectId | null;
+  status: "active" | "suspended";
   isVerified: boolean;
   courses: Array<{ courseId: string }>;
+  connectedAccounts: IConnectedAccount[];
+  lastLoginAt?: Date;
+  lastLoginIp?: string;
+  resetPasswordToken?: string;
+  resetPasswordExpire?: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
   comparePassword: (password: string) => Promise<boolean>;
-  SignAccessToken: () => string;
-  SignRefreshToken: () => string;
+  SignAccessToken: (sessionId?: string) => string;
+  SignRefreshToken: (sessionId?: string) => string;
 }
+
+const connectedAccountSchema = new Schema<IConnectedAccount>(
+  {
+    provider: {
+      type: String,
+      enum: ["google", "github", "credentials"],
+      required: true,
+    },
+    providerAccountId: {
+      type: String,
+      required: true,
+    },
+    email: String,
+    displayName: String,
+    avatarUrl: String,
+    linkedAt: {
+      type: Date,
+      default: Date.now,
+    },
+    lastUsedAt: Date,
+  },
+  { _id: false }
+);
 
 const userSchema: Schema<IUser> = new mongoose.Schema(
   {
@@ -37,6 +86,8 @@ const userSchema: Schema<IUser> = new mongoose.Schema(
         message: "please enter a valid email",
       },
       unique: true,
+      lowercase: true,
+      trim: true,
     },
     password: {
       type: String,
@@ -49,7 +100,21 @@ const userSchema: Schema<IUser> = new mongoose.Schema(
     },
     role: {
       type: String,
+      enum: ["user", "instructor", "admin", "tenant_admin", "super_admin"],
       default: "user",
+      index: true,
+    },
+    tenantId: {
+      type: Schema.Types.ObjectId,
+      ref: "Tenant",
+      default: null,
+      index: true,
+    },
+    status: {
+      type: String,
+      enum: ["active", "suspended"],
+      default: "active",
+      index: true,
     },
     isVerified: {
       type: Boolean,
@@ -60,6 +125,20 @@ const userSchema: Schema<IUser> = new mongoose.Schema(
         courseId: String,
       },
     ],
+    connectedAccounts: {
+      type: [connectedAccountSchema],
+      default: [],
+    },
+    lastLoginAt: Date,
+    lastLoginIp: String,
+    resetPasswordToken: {
+      type: String,
+      select: false,
+    },
+    resetPasswordExpire: {
+      type: Date,
+      select: false,
+    },
   },
   { timestamps: true }
 );
@@ -73,26 +152,54 @@ userSchema.pre<IUser>("save", async function () {
 });
 
 // sign access token
-userSchema.methods.SignAccessToken = function () {
-  return jwt.sign({ id: this._id }, process.env.ACCESS_TOKEN || "", {
-    expiresIn: "5m",
-  });
+userSchema.methods.SignAccessToken = function (sessionId?: string) {
+  return jwt.sign(
+    {
+      id: String(this._id),
+      role: this.role,
+      tenantId: this.tenantId ? String(this.tenantId) : null,
+      sessionId: sessionId || null,
+    },
+    process.env.ACCESS_TOKEN || "",
+    {
+      expiresIn: "15m",
+    }
+  );
 };
 
 // sign refresh token
-userSchema.methods.SignRefreshToken = function () {
-  return jwt.sign({ id: this._id }, process.env.REFRESH_TOKEN || "", {
-    expiresIn: "3d",
-  });
+userSchema.methods.SignRefreshToken = function (sessionId?: string) {
+  return jwt.sign(
+    {
+      id: String(this._id),
+      role: this.role,
+      tenantId: this.tenantId ? String(this.tenantId) : null,
+      sessionId: sessionId || null,
+    },
+    process.env.REFRESH_TOKEN || "",
+    {
+      expiresIn: "7d",
+    }
+  );
 };
 
 // compare password
 userSchema.methods.comparePassword = async function (
   enteredPassword: string
 ): Promise<boolean> {
+  if (!this.password) return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-const userModel: Model<IUser> = mongoose.model("User", userSchema);
+userSchema.set("toJSON", {
+  transform: (_doc, ret: any) => {
+    delete ret.password;
+    delete ret.resetPasswordToken;
+    delete ret.resetPasswordExpire;
+    return ret;
+  },
+});
+
+const userModel: Model<IUser> = mongoose.model<IUser>("User", userSchema);
 
 export default userModel;

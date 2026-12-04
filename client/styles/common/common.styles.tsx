@@ -17,9 +17,13 @@ export const commonStyles = StyleSheet.create({
   buttonContainer: {
     backgroundColor: "#2467EC",
     width: responsiveWidth(88),
-    height: responsiveWidth(2.5),
+    maxWidth: 440,
+    height: Math.max(44, responsiveHeight(5.5)),
     borderRadius: 5,
     marginHorizontal: 5,
+    alignSelf: "center",
+    justifyContent: "center",
+    alignItems: "center",
   },
   dotStyle: {
     backgroundColor: "#C6C7CC",
@@ -49,9 +53,10 @@ export const commonStyles = StyleSheet.create({
     marginHorizontal: 16,
     borderRadius: 8,
     paddingLeft: 35,
+    paddingRight: 40,
     fontSize: 16,
     backgroundColor: "white",
-    color: "#A1A1A1",
+    color: "#333333",
   },
   errorContainer: {
     flexDirection: "row",

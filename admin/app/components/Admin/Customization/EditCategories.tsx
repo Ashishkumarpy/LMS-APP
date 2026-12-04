@@ -20,8 +20,8 @@ const EditCategories = (props: Props) => {
   const [categories, setCategories] = useState<any>([]);
 
   useEffect(() => {
-    if (data) {
-      setCategories(data.layout.categories);
+    if (data?.layout?.categories) {
+      setCategories(data?.layout?.categories ?? []);
     }
     if (layoutSuccess) {
         refetch();
@@ -43,7 +43,10 @@ const EditCategories = (props: Props) => {
   };
 
   const newCategoriesHandler = () => {
-    if (categories[categories.length - 1].title === "") {
+    if (
+      categories.length > 0 &&
+      categories[categories.length - 1]?.title === ""
+    ) {
       toast.error("Category title cannot be empty");
     } else {
       setCategories((prevCategory: any) => [...prevCategory, { title: "" }]);
@@ -63,7 +66,7 @@ const EditCategories = (props: Props) => {
 
   const editCategoriesHandler = async () => {
     if (
-      !areCategoriesUnchanged(data.layout.categories, categories) &&
+      !areCategoriesUnchanged(data?.layout?.categories ?? [], categories) &&
       !isAnyCategoryTitleEmpty(categories)
     ) {
       await editLayout({
@@ -78,7 +81,7 @@ const EditCategories = (props: Props) => {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className="mt-[120px] text-center">
+        <div className="p-6 text-center max-w-2xl mx-auto">
           <h1 className={`${styles.title}`}>All Categories</h1>
           {categories &&
             categories.map((item: any, index: number) => {
@@ -118,14 +121,14 @@ const EditCategories = (props: Props) => {
               styles.button
             } !w-[100px] !min-h-[40px] !h-[40px] dark:text-white text-black bg-[#cccccc34] 
             ${
-              areCategoriesUnchanged(data.layout.categories, categories) ||
+              areCategoriesUnchanged(data?.layout?.categories ?? [], categories) ||
               isAnyCategoryTitleEmpty(categories)
                 ? "!cursor-not-allowed"
                 : "!cursor-pointer !bg-[#42d383]"
             }
             !rounded absolute bottom-12 right-12`}
             onClick={
-              areCategoriesUnchanged(data.layout.categories, categories) ||
+              areCategoriesUnchanged(data?.layout?.categories ?? [], categories) ||
               isAnyCategoryTitleEmpty(categories)
                 ? () => null
                 : editCategoriesHandler

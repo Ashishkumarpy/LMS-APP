@@ -10,14 +10,14 @@ const layoutRouter = express.Router();
 layoutRouter.post(
   "/create-layout",
   isAuthenticated,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "tenant_admin", "super_admin"),
   createLayout
 );
 
 layoutRouter.put(
   "/edit-layout",
   isAuthenticated,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "tenant_admin", "super_admin"),
   editLayout
 );
 

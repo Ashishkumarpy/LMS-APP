@@ -19,14 +19,14 @@ const courseRouter = express.Router();
 courseRouter.post(
   "/create-course",
   isAuthenticated,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "tenant_admin", "instructor", "super_admin"),
   uploadCourse
 );
 
 courseRouter.put(
   "/edit-course/:id",
   isAuthenticated,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "tenant_admin", "instructor", "super_admin"),
   editCourse
 );
 
@@ -37,7 +37,7 @@ courseRouter.get("/get-courses", getAllCourses);
 courseRouter.get(
   "/get-admin-courses",
   isAuthenticated,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "tenant_admin", "instructor", "super_admin"),
   getAdminAllCourses
 );
 
@@ -52,16 +52,16 @@ courseRouter.put("/add-review/:id", isAuthenticated, addReview);
 courseRouter.put(
   "/add-reply",
   isAuthenticated,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "tenant_admin", "instructor", "super_admin"),
   addReplyToReview
 );
 
-courseRouter.post("/getVdoCipherOTP", generateVideoUrl);
+courseRouter.post("/getVdoCipherOTP", isAuthenticated, generateVideoUrl);
 
 courseRouter.delete(
   "/delete-course/:id",
   isAuthenticated,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "tenant_admin", "super_admin"),
   deleteCourse
 );
 

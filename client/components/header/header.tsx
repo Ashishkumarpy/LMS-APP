@@ -1,27 +1,40 @@
 import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
 import { Raleway_700Bold } from "@expo-google-fonts/raleway";
+import { Nunito_600SemiBold } from "@expo-google-fonts/nunito";
 import { useFonts } from "expo-font";
 import useUser from "@/hooks/auth/useUser";
 import { Feather } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function Header() {
-  const [cartItems, setCartItems] = useState([]);
-
-  useEffect(() => {
-    const subscription = async () => {
-      const cart: any = await AsyncStorage.getItem("cart");
-      setCartItems(JSON.parse(cart));
-    };
-    subscription();
-  }, []);
-
+  const [cartItems, setCartItems] = useState<any[]>([]);
   const { user } = useUser();
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      const loadCart = async () => {
+        try {
+          const cart = await AsyncStorage.getItem("cart");
+          if (active) {
+            setCartItems(cart ? JSON.parse(cart) : []);
+          }
+        } catch {
+          if (active) setCartItems([]);
+        }
+      };
+      loadCart();
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
 
   let [fontsLoaded, fontError] = useFonts({
     Raleway_700Bold,
+    Nunito_600SemiBold,
   });
   if (!fontsLoaded && !fontError) {
     return null;
@@ -30,35 +43,43 @@ export default function Header() {
   return (
     <View style={styles.container}>
       <View style={styles.headerWrapper}>
-        <TouchableOpacity onPress={() => router.push("/(tabs)/profile")}>
+        <TouchableOpacity
+          onPress={() => router.push("/(tabs)/profile")}
+          activeOpacity={0.8}
+        >
           <Image
             source={
-              user?.avatar ? user.avatar : require("@/assets/icons/User.png")
+              user?.avatar?.url
+                ? { uri: user.avatar.url }
+                : require("@/assets/icons/User.png")
             }
             style={styles.image}
           />
         </TouchableOpacity>
-        <View>
-          <Text style={[styles.helloText, { fontFamily: "Raleway_700Bold" }]}>
-            Hello,
+        <View style={{ flexShrink: 1 }}>
+          <Text style={[styles.helloText, { fontFamily: "Nunito_600SemiBold" }]}>
+            Welcome back,
           </Text>
-          <Text style={[styles.text, { fontFamily: "Raleway_700Bold" }]}>
-            {user?.name}
+          <Text
+            numberOfLines={1}
+            style={[styles.text, { fontFamily: "Raleway_700Bold" }]}
+          >
+            {user?.name || "Learner"}
           </Text>
         </View>
       </View>
+
       <TouchableOpacity
         style={styles.bellButton}
         onPress={() => router.push("/(routes)/cart")}
+        activeOpacity={0.8}
       >
-        <View>
-          <Feather name="shopping-bag" size={26} color={"black"} />
-          <View style={styles.bellContainer}>
-            <Text style={{ color: "#fff", fontSize: 14 }}>
-              {cartItems?.length}
-            </Text>
+        <Feather name="shopping-bag" size={20} color="#0F172A" />
+        {cartItems.length > 0 && (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{cartItems.length}</Text>
           </View>
-        </View>
+        )}
       </TouchableOpacity>
     </View>
   );
@@ -70,52 +91,62 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     marginHorizontal: 16,
-    marginBottom: 16,
-    width: "90%",
+    marginTop: 8,
+    marginBottom: 14,
   },
-
   headerWrapper: {
     flexDirection: "row",
     alignItems: "center",
+    flex: 1,
+    marginRight: 12,
   },
-
   image: {
-    width: 45,
-    height: 45,
-    marginRight: 8,
-    borderRadius: 100,
+    width: 46,
+    height: 46,
+    marginRight: 12,
+    borderRadius: 23,
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
+    backgroundColor: "#E2E8F0",
   },
-
+  helloText: {
+    color: "#64748B",
+    fontSize: 13,
+  },
   text: {
-    fontSize: 16,
+    fontSize: 18,
+    color: "#0F172A",
   },
-
   bellButton: {
     borderWidth: 1,
-    borderColor: "#E1E2E5",
-    width: 45,
-    height: 45,
+    borderColor: "#E2E8F0",
+    backgroundColor: "#FFFFFF",
+    width: 44,
+    height: 44,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 8,
+    borderRadius: 12,
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
   },
-
-  bellIcon: {
-    alignSelf: "center",
-  },
-
-  bellContainer: {
-    width: 20,
-    height: 20,
+  badge: {
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
     backgroundColor: "#2467EC",
     position: "absolute",
-    borderRadius: 50,
-    right: -5,
-    top: -5,
-    flexDirection: "row",
+    borderRadius: 9,
+    right: -4,
+    top: -4,
     alignItems: "center",
     justifyContent: "center",
   },
-
-  helloText: { color: "#7C7C80", fontSize: 14 },
+  badgeText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "700",
+  },
 });

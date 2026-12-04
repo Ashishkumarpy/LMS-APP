@@ -1,15 +1,20 @@
 import { Redis } from "ioredis";
 require("dotenv").config();
 
+const retryStrategy = (times: number) => {
+  if (times > 5) {
+    return null;
+  }
+  return Math.min(times * 200, 2000);
+};
+
 const redisClient = () => {
   try {
     const redisUrl = process.env.REDIS_URL;
     const redis = redisUrl
       ? new Redis(redisUrl, {
           maxRetriesPerRequest: 3,
-          retryStrategy(times: number) {
-            return Math.min(times * 50, 2000);
-          },
+          retryStrategy,
         })
       : new Redis({
           host: process.env.REDIS_HOST?.replace(/^https?:\/\//, ""),
@@ -19,9 +24,7 @@ const redisClient = () => {
           tls: {}, // Enable TLS without additional options
           enableReadyCheck: true,
           maxRetriesPerRequest: 3,
-          retryStrategy(times: number) {
-            return Math.min(times * 50, 2000);
-          },
+          retryStrategy,
         });
 
     redis.on("connect", () => {
@@ -39,7 +42,7 @@ const redisClient = () => {
         console.log("Redis PING successful");
       })
       .catch((err) => {
-        console.error("Redis PING failed:", err);
+        console.error("Redis PING failed:", err.message);
       });
 
     return redis;

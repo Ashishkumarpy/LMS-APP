@@ -6,17 +6,13 @@ type Props = {
   isDashboard?: boolean;
 };
 
-const DashboardHero = ({isDashboard}: Props) => {
+const DashboardHero = ({ isDashboard }: Props) => {
   const [open, setOpen] = useState(false);
 
   return (
-    <div>
-      <DashboardHeader open={open} setOpen={setOpen} />
-      {
-        isDashboard && (
-          <DashboardWidgets open={open} />
-        )
-      }
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0b1437]">
+      <DashboardHeader open={open} setOpen={setOpen} isDashboard={isDashboard} />
+      {isDashboard && <DashboardWidgets open={open} />}
     </div>
   );
 };

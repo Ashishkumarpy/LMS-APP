@@ -1,4 +1,5 @@
 import { View, Text, ScrollView, Image, TouchableOpacity } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import {
@@ -21,6 +22,7 @@ import useUser from "@/hooks/auth/useUser";
 import Loader from "@/components/loader/loader";
 
 export default function CourseDetailScreen() {
+  const insets = useSafeAreaInsets();
   const [activeButton, setActiveButton] = useState("About");
   const { user, loading } = useUser();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -341,9 +343,9 @@ export default function CourseDetailScreen() {
           <View
             style={{
               backgroundColor: "#FFFF",
-              marginHorizontal: 16,
-              paddingVertical: 11,
-              marginBottom: 10,
+              paddingHorizontal: 16,
+              paddingTop: 11,
+              paddingBottom: Math.max(insets.bottom, 14),
             }}
           >
             {checkPurchased === true ? (

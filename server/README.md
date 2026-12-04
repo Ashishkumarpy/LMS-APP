@@ -1,21 +1,21 @@
 # Server
 
-Express API for the LMS app. It handles authentication, course management, orders, notifications, analytics, layout customization, sockets, file uploads, emails, and protected course access.
+Hardened Express + TypeScript API for the multi-tenant LMS platform. Handles authentication, verified Google & GitHub OAuth, RBAC & tenant isolation, active device sessions, audit logging, courses, verified Stripe orders, notifications, analytics, and Socket.IO.
 
 ## Main Entry Points
 
-- `server.ts` - loads env, configures Cloudinary, connects MongoDB, initializes Socket.IO, and starts HTTP.
-- `app.ts` - configures Express middleware, routes, rate limiting, test endpoint, 404 handler, and error middleware.
-- `socketServer.ts` - initializes socket events for realtime notifications or course activity.
+- `server.ts` — loads env, configures Cloudinary, connects MongoDB, initializes Socket.IO, and starts HTTP.
+- `app.ts` — configures `helmet`, strict `ORIGIN` CORS, `rateLimit`, JSON parsing, `/api/v1` routes, and error middleware.
+- `socketServer.ts` — JWT-authenticated Socket.IO server with tenant-scoped and admin rooms.
 
-## Required Services
+## Core Modules
 
-- MongoDB Atlas for application data.
-- Redis or Upstash Redis for sessions and caching.
-- Cloudinary for image uploads.
-- Stripe for payments.
-- SMTP provider for account activation and order emails.
-- VdoCipher for protected video OTP playback.
+- `models/` — `User`, `Tenant`, `Session`, `AuditLog`, `Course`, `Order`, `Notification`, `Layout`.
+- `middleware/auth.ts` — `isAuthenticated` (`jwt.verify` + Redis/DB session revocation check), `authorizeRoles`, `requirePermission`, and `getTenantFilter`.
+- `utils/oauth.ts` — server-side verification for Google (`idToken`/`accessToken`) and GitHub (`accessToken` + verified primary email).
+- `utils/auditLogger.ts` — sanitized `AuditLog` writer, client IP extraction, and User-Agent device parser.
+- `controllers/session.controller.ts` & `routes/session.route.ts` — `/auth/sessions`, `/auth/connected-accounts`, `/auth/history`.
+- `controllers/superAdmin.controller.ts` & `routes/superAdmin.route.ts` — `/super-admin/overview`, `/super-admin/tenants`, `/super-admin/audit-logs`, `/super-admin/sessions`.
 
 ## Commands
 
@@ -28,14 +28,14 @@ npm start
 
 ## Environment
 
-Use `server/.env` for secrets. Required categories:
+Configure `server/.env` (never commit `.env`):
 
+- `PORT`, `ORIGIN`, `FRONTEND_URL`
 - `MONGODB_URI`
-- `REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD` or `REDIS_URL`
+- `REDIS_URL` (or `REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`)
 - `ACCESS_TOKEN`, `REFRESH_TOKEN`, `ACTIVATION_SECRET`
+- `GOOGLE_CLIENT_ID`
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_MAIL`, `SMTP_PASSWORD`
 - `CLOUD_NAME`, `CLOUD_API_KEY`, `CLOUD_SECRET_KEY`
 - `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`
 - `VDOCIPHER_API_SECRET`
-
-Never commit `.env`.
